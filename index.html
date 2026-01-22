@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+    <meta charset="UTF-8">
+    <title>Privaatsuskratt</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            padding: 20px;
+        }
+        h1 {
+            color: #333;
+        }
+        button {
+            padding: 10px 15px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .app {
+            background: white;
+            padding: 15px;
+            margin-top: 15px;
+            border-left: 6px solid #ff9800;
+        }
+        .permission {
+            margin-left: 15px;
+            margin-top: 5px;
+            font-weight: bold;
+        }
+        .recommendation {
+            margin-left: 30px;
+            color: #d32f2f;
+        }
+        .ok {
+            color: green;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+        .footer {
+            margin-top: 40px;
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+<h1>🛡️ Privaatsuskratt</h1>
+<p>
+See veebirakendus analüüsib äppide privaatsuslubasid ja annab automaatseid soovitusi.
+</p>
+
+<button onclick="analyzeApps()">Analüüsi äppe</button>
+
+<div id="results"></div>
+
+<script>
+const SENSITIVE_PERMISSIONS = ["LOCATION", "CONTACTS", "CAMERA", "MICROPHONE"];
+const MAX_UNUSED_DAYS = 30;
+
+const recommendations = {
+    LOCATION: "Soovitus: keela asukoht või luba ainult äppi kasutades.",
+    CONTACTS: "Soovitus: keela kontaktide ligipääs, kui see pole põhifunktsioon.",
+    CAMERA: "Soovitus: luba kaamera ainult äppi kasutades.",
+    MICROPHONE: "Soovitus: luba mikrofon ainult äppi kasutades."
+};
+
+// REALISTLIKUD NÄIDISÄPID
+const apps = [
+    {
+        name: "Facebook",
+        permissions: ["CONTACTS", "CAMERA", "MICROPHONE", "LOCATION"],
+        lastUsedDaysAgo: 5
+    },
+    {
+        name: "Messenger",
+        permissions: ["CONTACTS", "MICROPHONE", "CAMERA"],
+        lastUsedDaysAgo: 1
+    },
+    {
+        name: "Instagram",
+        permissions: ["CAMERA", "MICROPHONE", "CONTACTS"],
+        lastUsedDaysAgo: 7
+    },
+    {
+        name: "TikTok",
+        permissions: ["CAMERA", "MICROPHONE", "CONTACTS"],
+        lastUsedDaysAgo: 40
+    },
+    {
+        name: "Spotify",
+        permissions: ["MICROPHONE"],
+        lastUsedDaysAgo: 20
+    },
+    {
+        name: "YouTube",
+        permissions: ["MICROPHONE"],
+        lastUsedDaysAgo: 60
+    },
+    {
+        name: "Sõnumid",
+        permissions: ["CONTACTS", "MICROPHONE"],
+        lastUsedDaysAgo: 0
+    },
+    {
+        name: "Kaamera",
+        permissions: ["CAMERA", "MICROPHONE", "LOCATION"],
+        lastUsedDaysAgo: 2
+    },
+    {
+        name: "Kontaktid",
+        permissions: ["CONTACTS"],
+        lastUsedDaysAgo: 90
+    }
+];
+
+function analyzeApps() {
+    const resultsDiv = document.getElementById("results");
+    resultsDiv.innerHTML = "";
+
+    let problemsFound = false;
+
+    apps.forEach(app => {
+        const sensitive = app.permissions.filter(p =>
+            SENSITIVE_PERMISSIONS.includes(p)
+        );
+
+        if (sensitive.length > 0 && app.lastUsedDaysAgo > MAX_UNUSED_DAYS) {
+            problemsFound = true;
+
+            const appDiv = document.createElement("div");
+            appDiv.className = "app";
+
+            appDiv.innerHTML = `
+                <strong>📱 ${app.name}</strong><br>
+                Viimati kasutatud: ${app.lastUsedDaysAgo} päeva tagasi
+            `;
+
+            sensitive.forEach(permission => {
+                const permDiv = document.createElement("div");
+                permDiv.className = "permission";
+                permDiv.textContent = "🔒 Õigus: " + permission;
+
+                const recDiv = document.createElement("div");
+                recDiv.className = "recommendation";
+                recDiv.textContent = recommendations[permission];
+
+                appDiv.appendChild(permDiv);
+                appDiv.appendChild(recDiv);
+            });
+
+            resultsDiv.appendChild(appDiv);
+        }
+    });
+
+    if (!problemsFound) {
+        resultsDiv.innerHTML = "<p class='ok'>✅ Kõik äpid on privaatsuse mõttes korras.</p>";
+    }
+}
+</script>
+
+<div class="footer">
+See on veebipõhine prototüüp. Tegelikkuses tuleks äppide info operatsioonisüsteemist.
+</div>
+
+</body>
+</html>
+
